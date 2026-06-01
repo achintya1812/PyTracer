@@ -90,7 +90,7 @@ def main():
     cam.defocus_angle = 0.6
     cam.focus_distance = 10.0
 
-    print("starting render...")
+    print("Starting render...")
     start_time = time.perf_counter()
 
     cam.render(world)

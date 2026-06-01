@@ -1,6 +1,7 @@
 import sys 
 import math
 import random
+import concurrent.futures
 
 from vector import Point3, Vec3, Color
 from ray import Ray
@@ -32,21 +33,42 @@ class Camera:
         self.defocus_angle = 0
         self.focus_distance = 10
 
+    @staticmethod
+    def render_row(args):
+        j, cam, world = args
+        row_colors = []
+
+        for i in range(cam.image_width):
+            pixel_color = Color(0, 0, 0)
+            for _ in range(cam.samples_per_pixel):
+                r = cam.get_ray(i, j)
+                pixel_color += cam.ray_color(r, cam.max_depth, world)
+
+            row_colors.append(pixel_color)
+
+        return j, row_colors
+
     def render(self, world):
         self.initialize()
 
+        row_args = [(j, self, world) for j in range(self.image_height)]
+
+        print(f"Initializing CPU cores...", file=sys.stderr)
+        
+        results = []
+        
+        with concurrent.futures.ProcessPoolExecutor() as executor:
+            for j, row_colors in executor.map(Camera.render_row, row_args):
+                print(f"\rScanlines remaining: {self.image_height - j} ", file=sys.stderr, end="", flush=True)
+                results.append(row_colors)
+
+        print("\nWriting to file...", file=sys.stderr)
         with open(filename, "w") as img_file:
             header = "P3\n" + str(self.image_width) + " " + str(self.image_height) + "\n255\n"
             img_file.write(header)
-
-            for j in range(self.image_height):
-                print(f"\rScanlines remaining: {self.image_height - j}", file=sys.stderr, end="", flush=True)
-                for i in range(self.image_width):
-                    pixel_color = Color(0, 0, 0)
-                    for _ in range(self.samples_per_pixel):
-                        r = self.get_ray(i, j)
-                        pixel_color += self.ray_color(r, self.max_depth, world)
-
+            
+            for row_colors in results:
+                for pixel_color in row_colors:
                     write_color(self.pixel_samples_scale * pixel_color, output=img_file)
 
         print("\nGenerated image.", file=sys.stderr)
