@@ -3,8 +3,6 @@ import math
 from vector import Vec3
 from hittable import Hittable 
 from material import Material
-
-
 class Sphere(Hittable):
     def __init__(self, center, radius, material):
         self.center = center

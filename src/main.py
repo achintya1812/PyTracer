@@ -5,7 +5,6 @@ from camera import Camera
 from material import Lambertian, Metal, Dielectric
 
 import time
-import math
 import random
 
 def main():

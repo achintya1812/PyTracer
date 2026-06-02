@@ -83,7 +83,6 @@ class Camera:
 
         self.camera_center = self.lookfrom
 
-        # focal_length  = (self.lookfrom - self.lookat).length()
         theta = degrees_to_radians(self.vertical_fov)
         h = math.tan(theta / 2)
         viewport_height = 2 * h * self.focus_distance

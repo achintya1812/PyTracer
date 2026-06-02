@@ -26,6 +26,5 @@ def write_color(pixel_color, output=sys.stdout):
     ig = int(256 * intensity.clamp(g))
     ib = int(256 * intensity.clamp(b))
 
-
     color_output = str(ir) + " " + str(ig) + " " + str(ib) + "\n"
     print(color_output, file=output)
