@@ -25,7 +25,7 @@ This project is built purely in Python 3 using the standard library. There are n
 
 **Clone the repository:**
    ```bash
-   git clone [https://github.com/achintya1812/PyTracer.git](https://github.com/achintya1812/PyTracer.git)
+   git clone https://github.com/achintya1812/PyTracer.git
    cd PyTracer
 
    cd src
